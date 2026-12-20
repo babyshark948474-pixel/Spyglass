@@ -2,7 +2,7 @@ from typing import Optional
 import datetime
 import enum
 
-from sqlalchemy import Column, Date, Enum, ForeignKeyConstraint, Index, Integer, String, TIMESTAMP, Table, Text, text
+from sqlalchemy import Boolean, Column, Date, Enum, ForeignKeyConstraint, Index, Integer, String, TIMESTAMP, Table, Text, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from . import db
@@ -77,6 +77,7 @@ class Users(UserMixin, db.Model):
     country: Mapped[Optional[str]] = mapped_column(String(100))
     education_level: Mapped[Optional[str]] = mapped_column(String(100))
     password_hash: Mapped[Optional[str]] = mapped_column(String(255))
+    is_admin: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text('0'), nullable=False)
 
     interest: Mapped[list['Interest']] = relationship('Interest', secondary='user_interests', back_populates='user')
     saved_opportunities: Mapped[list['SavedOpportunities']] = relationship('SavedOpportunities', back_populates='user')

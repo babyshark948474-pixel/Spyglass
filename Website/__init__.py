@@ -23,6 +23,7 @@ def create_app():
     from .models import Users
     from .views import views
     from .auth import auth
+    from .admin import admin
 
     @login_manager.user_loader
     def load_user(user_id):
@@ -30,6 +31,7 @@ def create_app():
     
     app.register_blueprint(views, url_prefix='/')
     app.register_blueprint(auth, url_prefix='/')
+    app.register_blueprint(admin)
 
     with app.app_context():
         db.create_all()

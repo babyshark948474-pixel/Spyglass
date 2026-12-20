@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<h1>Review submissions</h1>
+<p>
+  Pending: {{ counts['Pending'] }} &middot;
+  Approved: {{ counts['Approved'] }} &middot;
+  Rejected: {{ counts['Rejected'] }}
+</p>
+
+{% for s in pending %}
+  <div class="opportunity-card mb-4">
+    <h2>{{ s.title }}</h2>
+    <p><strong>Organization:</strong> {{ s.organization_name }}</p>
+    <p><strong>Type:</strong> {{ s.opportunity_type }}
+       &middot; <strong>Category:</strong> {{ s.category }}
+       &middot; <strong>Country:</strong> {{ s.country }}</p>
+    <p><strong>Age:</strong>
+      {% if s.min_age is not none and s.max_age is not none %}{{ s.min_age }} to {{ s.max_age }}
+      {% elif s.min_age is not none %}{{ s.min_age }}+
+      {% elif s.max_age is not none %}Up to {{ s.max_age }}
+      {% else %}Any{% endif %}
+      &middot; <strong>Education:</strong> {{ s.education_level or 'Any' }}</p>
+    <p><strong>Deadline:</strong>
+      {{ s.deadline.strftime('%B %d, %Y') if s.deadline else 'Rolling' }}</p>
+    {% if s.description %}<p>{{ s.description }}</p>{% endif %}
+    <p><a href="{{ s.application_link }}" target="_blank" rel="noopener">Check the application link</a></p>
+
+    <form method="POST" action="{{ url_for('admin.approve', submission_id=s.submission_id) }}" class="d-inline">
+      <button type="submit" class="btn btn-success">Approve</button>
+    </form>
+    <form method="POST" action="{{ url_for('admin.reject', submission_id=s.submission_id) }}" class="d-inline">
+      <button type="submit" class="btn btn-danger">Reject</button>
+    </form>
+  </div>
+{% else %}
+  <p>No pending submissions.</p>
+{% endfor %}
+{% endblock %}
