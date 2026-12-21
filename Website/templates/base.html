@@ -19,6 +19,25 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='CSS/components.css') }}">
     <title>{% block title %}SPYGLASS{% endblock %}</title>
 </head>
+<script>
+document.addEventListener('click', async function (e) {
+  const btn = e.target.closest('.save-btn');
+  if (!btn) return;
+  btn.disabled = true;
+  try {
+    const res = await fetch('/toggle-save/' + btn.dataset.id, { method: 'POST' });
+    const data = await res.json();
+    btn.textContent = data.saved ? 'Saved \u2713' : 'Save';
+    btn.classList.toggle('btn-warning', data.saved);
+    btn.classList.toggle('btn-outline-primary', !data.saved);
+    const card = btn.closest('[data-removable]');
+    if (card && !data.saved) card.remove();
+  } catch (err) {
+    window.location.href = '/login';
+  }
+  btn.disabled = false;
+});
+</script>
 <body>
      <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
     <a class="navbar-brand" href="/">
@@ -51,6 +70,7 @@
                 <a class="nav-item nav-link" id="browse" href="/browse">Browse</a>
                 <a class="nav-item nav-link" id="submit" href="/submit">Submit</a>
                 {% if current_user.is_authenticated %}
+                <a class="nav-item nav-link" id= "saved" href="/saved">Saved</a>
                 <a class="nav-item nav-link" id="logout"  href="/logout">Logout</a>
                 {% else %}
                 <a class="nav-item nav-link" id="login"  href="/login">Login</a>

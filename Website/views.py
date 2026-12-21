@@ -1,6 +1,8 @@
-from flask import Blueprint, render_template, request, flash, redirect, url_for
+from flask import Blueprint, render_template, request, flash, redirect, url_for, jsonify
+from flask_login import login_required, current_user
+from sqlalchemy.exc import IntegrityError
 from . import db
-from .models import Opportunities, Submissions
+from .models import Opportunities, Submissions, SavedOpportunities
 from datetime import date, timedelta, datetime
 from sqlalchemy import or_
 from .constants import COUNTRIES, EDUCATION_LEVELS, INTERESTS, OPPORTUNITY_TYPES
@@ -181,6 +183,47 @@ def submit():
 def form_options():
     return dict(countries=COUNTRIES, education_levels=EDUCATION_LEVELS,
                 categories=INTERESTS, types=OPPORTUNITY_TYPES)
+
+@views.app_context_processor
+def inject_saved_ids():
+    if current_user.is_authenticated:
+        rows = SavedOpportunities.query.filter_by(user_id=current_user.user_id).all()
+        return {'saved_ids': {r.opportunity_id for r in rows}}
+    return {'saved_ids': set()}
+
+
+@views.route('/toggle-save/<int:opportunity_id>', methods=['POST'])
+@login_required
+def toggle_save(opportunity_id):
+    opp = db.get_or_404(Opportunities, opportunity_id)
+    existing = db.session.get(SavedOpportunities, (current_user.user_id, opp.opportunity_id))
+    if existing:
+        db.session.delete(existing)
+        saved = False
+    else:
+        db.session.add(SavedOpportunities(user_id=current_user.user_id,
+                                          opportunity_id=opp.opportunity_id))
+        saved = True
+    try:
+        db.session.commit()
+    except IntegrityError:          
+        db.session.rollback()
+    return jsonify(saved=saved)
+
+
+@views.route('/saved')
+@login_required
+def saved():
+    today = date.today()
+    items = (Opportunities.query
+             .join(SavedOpportunities,
+                   SavedOpportunities.opportunity_id == Opportunities.opportunity_id)
+             .filter(SavedOpportunities.user_id == current_user.user_id)
+             .order_by(Opportunities.deadline.is_(None), Opportunities.deadline)
+             .all())
+    upcoming = [o for o in items if o.deadline is None or o.deadline >= today]
+    closed = [o for o in items if o.deadline is not None and o.deadline < today]
+    return render_template('saved_opportunities.html', items=upcoming + closed, today=today)
          
         
 

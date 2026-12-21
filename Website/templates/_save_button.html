@@ -1,0 +1,7 @@
+{% if current_user.is_authenticated %}
+  <button type="button"
+          class="btn btn-sm save-btn {{ 'btn-warning' if opp.opportunity_id in saved_ids else 'btn-outline-primary' }}"
+          data-id="{{ opp.opportunity_id }}">{{ 'Saved ✓' if opp.opportunity_id in saved_ids else 'Save' }}</button>
+{% else %}
+  <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-outline-secondary">Log in to save</a>
+{% endif %}

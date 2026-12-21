@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Saved{% endblock %}
+{% block content %}
+<h1>Your treasure chest</h1>
+
+{% for opp in items %}
+  {% set closed = opp.deadline and opp.deadline < today %}
+  <div class="opportunity-card mb-4" data-removable>
+    <h2>{{ opp.title }}
+      {% if closed %}<span class="badge badge-secondary">Closed</span>{% endif %}
+    </h2>
+    <p><strong>Type:</strong> {{ opp.opportunity_type }}</p>
+    <p><strong>Category:</strong> {{ opp.category }}</p>
+    <p><strong>Country:</strong> {{ opp.country }}</p>
+    {% if opp.opportunity_description %}<p>{{ opp.opportunity_description }}</p>{% endif %}
+    <p><strong>Deadline:</strong>
+      {{ opp.deadline.strftime('%B %d, %Y') if opp.deadline else 'Rolling / no fixed deadline' }}</p>
+    {% if opp.application_link and not closed %}
+      <a href="{{ opp.application_link }}" target="_blank" rel="noopener">Apply here</a>
+    {% endif %}
+    <div class="mt-2">{% include '_save_button.html' %}</div>
+  </div>
+{% else %}
+  <p>No treassure in yer chest yet. <a href="/browse">Browse opportunities</a> or
+     <a href="/">run a search</a>, tap Save on the ones ye want to keep.</p>
+{% endfor %}
+{% endblock %}
