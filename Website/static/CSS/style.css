@@ -1,5 +1,3 @@
-
-
 :root {
   --sea-deep: #272530;
   --sea: #272530;
@@ -213,4 +211,61 @@ label { font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
+}
+
+/* ---------- Card action buttons (Save, Approve, Reject) ---------- */
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.card-actions form { margin: 0; }
+
+.btn-save {
+  background: transparent;
+  border: 2px solid var(--blood);
+  color: var(--blood);
+}
+.btn-save:hover, .btn-save:focus {
+  background: var(--blood);
+  border-color: var(--blood);
+  color: var(--parchment);
+}
+.btn-save.is-saved {
+  background: var(--sea-deep);
+  border-color: var(--sea-deep);
+  color: var(--gold);
+}
+.btn-save.is-saved:hover, .btn-save.is-saved:focus {
+  background: var(--blood-dark);
+  border-color: var(--blood-dark);
+  color: var(--parchment);
+}
+
+.btn-approve {
+  background: var(--sea-deep);
+  border: 2px solid var(--sea-deep);
+  color: var(--parchment);
+}
+.btn-approve:hover, .btn-approve:focus {
+  background: var(--sea);
+  border-color: var(--sea-deep);
+  color: var(--gold);
+}
+.btn-reject {
+  background: transparent;
+  border: 2px solid var(--blood);
+  color: var(--blood);
+}
+.btn-reject:hover, .btn-reject:focus {
+  background: var(--blood);
+  border-color: var(--blood);
+  color: var(--parchment);
+}
+
+.tag-closed {
+  background: transparent;
+  border-color: var(--blood);
+  color: var(--blood);
 }
