@@ -15,23 +15,22 @@
       crossorigin="anonymous"
     />
     <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Pirata+One&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/components.css') }}">
-    <title>{% block title %}SPYGLASS{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/style.css') }}?v=2">
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/components.css') }}?v=2">
 </head>
 <script>
 document.addEventListener('click', async function (e) {
-  const btn = e.target.closest('.save-btn');
+  const btn = e.target.closest('.btn-save[data-id]');
   if (!btn) return;
   btn.disabled = true;
   try {
     const res = await fetch('/toggle-save/' + btn.dataset.id, { method: 'POST' });
     const data = await res.json();
-    btn.textContent = data.saved ? 'Saved \u2713' : 'Save';
-    btn.classList.toggle('btn-warning', data.saved);
-    btn.classList.toggle('btn-outline-primary', !data.saved);
-    const card = btn.closest('[data-removable]');
-    if (card && !data.saved) card.remove();
+    btn.textContent = data.saved ? 'Saved' : 'Save';
+    btn.classList.toggle('is-saved', data.saved);
+    if (!data.saved && window.location.pathname === '/saved') {
+      btn.closest('.opportunity-card').remove();
+    }
   } catch (err) {
     window.location.href = '/login';
   }

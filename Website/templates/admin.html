@@ -2,37 +2,47 @@
 {% block title %}Admin{% endblock %}
 {% block content %}
 <h1>Review submissions</h1>
-<p>
+<p class="lead">
   Pending: {{ counts['Pending'] }} &middot;
   Approved: {{ counts['Approved'] }} &middot;
   Rejected: {{ counts['Rejected'] }}
 </p>
 
 {% for s in pending %}
-  <div class="opportunity-card mb-4">
+  <article class="opportunity-card">
     <h2>{{ s.title }}</h2>
-    <p><strong>Organization:</strong> {{ s.organization_name }}</p>
-    <p><strong>Type:</strong> {{ s.opportunity_type }}
-       &middot; <strong>Category:</strong> {{ s.category }}
-       &middot; <strong>Country:</strong> {{ s.country }}</p>
-    <p><strong>Age:</strong>
-      {% if s.min_age is not none and s.max_age is not none %}{{ s.min_age }} to {{ s.max_age }}
-      {% elif s.min_age is not none %}{{ s.min_age }}+
-      {% elif s.max_age is not none %}Up to {{ s.max_age }}
-      {% else %}Any{% endif %}
-      &middot; <strong>Education:</strong> {{ s.education_level or 'Any' }}</p>
-    <p><strong>Deadline:</strong>
-      {{ s.deadline.strftime('%B %d, %Y') if s.deadline else 'Rolling' }}</p>
-    {% if s.description %}<p>{{ s.description }}</p>{% endif %}
-    <p><a href="{{ s.application_link }}" target="_blank" rel="noopener">Check the application link</a></p>
+    <p class="matched-on">Submitted by {{ s.organization_name }}</p>
 
-    <form method="POST" action="{{ url_for('admin.approve', submission_id=s.submission_id) }}" class="d-inline">
-      <button type="submit" class="btn btn-success">Approve</button>
-    </form>
-    <form method="POST" action="{{ url_for('admin.reject', submission_id=s.submission_id) }}" class="d-inline">
-      <button type="submit" class="btn btn-danger">Reject</button>
-    </form>
-  </div>
+    <div class="card-tags">
+      <span class="tag tag-type">{{ s.opportunity_type }}</span>
+      <span class="tag">{{ s.category }}</span>
+      <span class="tag">{{ 'Caribbean-wide' if s.country == 'Caribbean' else s.country }}</span>
+    </div>
+
+    {% if s.description %}<p>{{ s.description }}</p>{% endif %}
+
+    <ul class="card-facts">
+      <li><strong>Age:</strong>
+        {% if s.min_age is not none and s.max_age is not none %}{{ s.min_age }} to {{ s.max_age }}
+        {% elif s.min_age is not none %}{{ s.min_age }}+
+        {% elif s.max_age is not none %}Up to {{ s.max_age }}
+        {% else %}Any{% endif %}
+      </li>
+      <li><strong>Education:</strong> {{ s.education_level or 'Any' }}</li>
+      <li class="deadline"><strong>Deadline:</strong>
+        {{ s.deadline.strftime('%B %d, %Y') if s.deadline else 'Rolling' }}</li>
+    </ul>
+
+    <div class="card-actions">
+      <a class="btn btn-secondary btn-sm" href="{{ s.application_link }}" target="_blank" rel="noopener">Check link</a>
+      <form method="POST" action="{{ url_for('admin.approve', submission_id=s.submission_id) }}">
+        <button type="submit" class="btn btn-sm btn-approve">Approve</button>
+      </form>
+      <form method="POST" action="{{ url_for('admin.reject', submission_id=s.submission_id) }}">
+        <button type="submit" class="btn btn-sm btn-reject">Reject</button>
+      </form>
+    </div>
+  </article>
 {% else %}
   <p>No pending submissions.</p>
 {% endfor %}

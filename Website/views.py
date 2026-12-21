@@ -185,11 +185,12 @@ def form_options():
                 categories=INTERESTS, types=OPPORTUNITY_TYPES)
 
 @views.app_context_processor
-def inject_saved_ids():
+def inject_globals():
+    saved_ids = set()
     if current_user.is_authenticated:
         rows = SavedOpportunities.query.filter_by(user_id=current_user.user_id).all()
-        return {'saved_ids': {r.opportunity_id for r in rows}}
-    return {'saved_ids': set()}
+        saved_ids = {r.opportunity_id for r in rows}
+    return {'saved_ids': saved_ids, 'today': date.today()}
 
 
 @views.route('/toggle-save/<int:opportunity_id>', methods=['POST'])

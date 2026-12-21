@@ -1,4 +1,5 @@
 {# Shared opportunity card. Needs `opp`. Pass `match` (a scored result) to show the wax seal. #}
+{% set closed = opp.deadline and today and opp.deadline < today %}
 <article class="opportunity-card">
   {% if match %}
     <div class="match-badge" role="img" aria-label="{{ match.score }} of {{ match.total }} criteria matched">
@@ -13,6 +14,7 @@
     <span class="tag tag-type">{{ opp.opportunity_type }}</span>
     <span class="tag">{{ opp.category }}</span>
     <span class="tag">{{ 'Caribbean-wide' if opp.country == 'Caribbean' else opp.country }}</span>
+    {% if closed %}<span class="tag tag-closed">Closed</span>{% endif %}
   </div>
 
   {% if match and match.matched_criteria %}
@@ -38,8 +40,10 @@
     {% endif %}
   </ul>
 
-  {% if opp.application_link %}
-    <a class="btn btn-primary btn-sm" href="{{ opp.application_link }}" target="_blank" rel="noopener">Apply here</a>
-  {% endif %}
-  <div class="mt-2">{% include '_save_button.html' %}</div>
+  <div class="card-actions">
+    {% if opp.application_link and not closed %}
+      <a class="btn btn-primary btn-sm" href="{{ opp.application_link }}" target="_blank" rel="noopener">Apply here</a>
+    {% endif %}
+    {% include '_save_button.html' %}
+  </div>
 </article>
