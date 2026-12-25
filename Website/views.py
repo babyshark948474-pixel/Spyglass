@@ -184,13 +184,23 @@ def form_options():
     return dict(countries=COUNTRIES, education_levels=EDUCATION_LEVELS,
                 categories=INTERESTS, types=OPPORTUNITY_TYPES)
 
+SOON_DAYS = 7
+
+
 @views.app_context_processor
 def inject_globals():
-    saved_ids = set()
+    today = date.today()
+    saved_ids, closing_soon = set(), 0
     if current_user.is_authenticated:
-        rows = SavedOpportunities.query.filter_by(user_id=current_user.user_id).all()
-        saved_ids = {r.opportunity_id for r in rows}
-    return {'saved_ids': saved_ids, 'today': date.today()}
+        rows = (db.session.query(SavedOpportunities.opportunity_id, Opportunities.deadline)
+                .join(Opportunities,
+                      Opportunities.opportunity_id == SavedOpportunities.opportunity_id)
+                .filter(SavedOpportunities.user_id == current_user.user_id)
+                .all())
+        saved_ids = {opp_id for opp_id, _ in rows}
+        limit = today + timedelta(days=SOON_DAYS)
+        closing_soon = sum(1 for _, d in rows if d is not None and today <= d <= limit)
+    return {'saved_ids': saved_ids, 'today': today, 'closing_soon_count': closing_soon}
 
 
 @views.route('/toggle-save/<int:opportunity_id>', methods=['POST'])

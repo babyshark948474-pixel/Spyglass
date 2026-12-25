@@ -69,7 +69,7 @@ document.addEventListener('click', async function (e) {
                 <a class="nav-item nav-link" id="browse" href="/browse">Browse</a>
                 <a class="nav-item nav-link" id="submit" href="/submit">Submit</a>
                 {% if current_user.is_authenticated %}
-                <a class="nav-item nav-link" id= "saved" href="/saved">Saved</a>
+                <a class="nav-item nav-link" href="/saved">Saved{% if closing_soon_count %} <span class="nav-count" title="Closing within 7 days">{{ closing_soon_count }}</span>{% endif %}</a>
                 <a class="nav-item nav-link" id="logout"  href="/logout">Logout</a>
                 {% else %}
                 <a class="nav-item nav-link" id="login"  href="/login">Login</a>
@@ -101,6 +101,12 @@ document.addEventListener('click', async function (e) {
         {% endfor %}
      {% endif %}
      {% endwith %}
+     {% if closing_soon_count and request.endpoint != 'views.saved' %}
+    <div class="alert alert-warning" role="alert">
+         {{ closing_soon_count }} of your saved opportunities {{ 'closes' if closing_soon_count == 1 else 'close' }} within 7 days.
+        <a href="{{ url_for('views.saved') }}">See {{ 'it' if closing_soon_count == 1 else 'them' }}</a>
+    </div>
+    {% endif %}
 
      <div class="container">
      {% block content %}
