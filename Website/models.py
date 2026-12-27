@@ -78,7 +78,8 @@ class Users(UserMixin, db.Model):
     education_level: Mapped[Optional[str]] = mapped_column(String(100))
     password_hash: Mapped[Optional[str]] = mapped_column(String(255))
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text('0'), nullable=False)
-
+    email_reminders: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text('0'), nullable=False)
+    
     interest: Mapped[list['Interest']] = relationship('Interest', secondary='user_interests', back_populates='user')
     saved_opportunities: Mapped[list['SavedOpportunities']] = relationship('SavedOpportunities', back_populates='user')
 

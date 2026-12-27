@@ -235,7 +235,15 @@ def saved():
     upcoming = [o for o in items if o.deadline is None or o.deadline >= today]
     closed = [o for o in items if o.deadline is not None and o.deadline < today]
     return render_template('saved_opportunities.html', items=upcoming + closed, today=today)
-         
+
+@views.route('/reminders', methods=['POST'])
+@login_required
+def set_reminders():
+    current_user.email_reminders = request.form.get('email_reminders') == 'on'
+    db.session.commit()
+    flash('Email reminders turned on.' if current_user.email_reminders
+          else 'Email reminders turned off.', category='success')
+    return redirect(url_for('views.saved'))         
         
 
 

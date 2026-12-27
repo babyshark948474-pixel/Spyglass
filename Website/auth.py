@@ -49,6 +49,7 @@ def signup():
         email = request.form.get('email', '').strip().lower()
         password1 = request.form.get('password1', '')
         password2 = request.form.get('password2', '')
+        email_reminders = request.form.get('email_reminders') == 'on'
 
         error = None
         if not first_name or not last_name:
@@ -78,7 +79,7 @@ def signup():
                                    interests_list=INTERESTS)
 
         user = Users(first_name=first_name, last_name=last_name, age=age,
-                     country=country, education_level=education, email=email)
+                     country=country, education_level=education, email=email, email_reminders=email_reminders)
         user.set_password(password1)
 
         with db.session.no_autoflush:

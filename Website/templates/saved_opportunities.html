@@ -3,10 +3,19 @@
 {% block content %}
 <h1>Yer treasure chest</h1>
 
+<form method="POST" action="{{ url_for('views.set_reminders') }}" class="form-check mb-4">
+  <input type="checkbox" class="form-check-input" id="email_reminders" name="email_reminders"
+         {% if current_user.email_reminders %}checked{% endif %} onchange="this.form.submit()">
+  <label class="form-check-label" for="email_reminders">
+    Email me 7 days and 1 day before my saved opportunities close
+  </label>
+  <noscript><button type="submit" class="btn btn-secondary btn-sm ml-2">Update</button></noscript>
+</form>
+
 {% for opp in items %}
   {% include '_card.html' %}
 {% else %}
-  <p>Nothing saved in yer chest yet. <a href="/browse">Browse opportunities</a> or
+  <p>Nothing saved yet. <a href="/browse">Browse opportunities</a> or
      <a href="/">run a search</a>, then tap Save on the ones you want to keep.</p>
 {% endfor %}
 {% endblock %}
