@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+
+<h1>My Profile</h1>
+
+<p>Update your profile to find opportunities that better match your interests.</p>
+
+<form method="POST" action="{{ url_for('views.profile') }}">
+
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <div class="form-group">
+
+        <label for="firstName">First Name</label>
+
+        <input type="text"
+               class="form-control"
+               id="firstName"
+               name="firstName"
+               maxlength="100"
+               value="{{ form.get('firstName', '') }}"
+               required>
+
+    </div>
+
+    <div class="form-group">
+
+        <label for="lastName">Last Name</label>
+
+        <input type="text"
+               class="form-control"
+               id="lastName"
+               name="lastName"
+               maxlength="100"
+               value="{{ form.get('lastName', '') }}"
+               required>
+
+    </div>
+
+    <div class="form-group">
+
+        <label for="email">Email Address</label>
+
+        <input type="email"
+               class="form-control"
+               id="email"
+               value="{{ current_user.email }}"
+               readonly>
+
+        <small class="form-text text-muted">
+            Your account email address cannot currently be changed.
+        </small>
+
+    </div>
+
+    <div class="form-group">
+
+        <label for="age">Age</label>
+
+        <input type="number"
+               class="form-control"
+               id="age"
+               name="age"
+               min="5"
+               max="100"
+               value="{{ form.get('age', '') }}"
+               required>
+
+    </div>
+
+    <div class="form-group">
+
+        <label for="country">Country</label>
+
+        <select class="form-control"
+                id="country"
+                name="country"
+                required>
+
+            {% for c in countries %}
+
+                <option value="{{ c }}"
+                    {% if form.get('country') == c %}selected{% endif %}>
+
+                    {{ c }}
+
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+    </div>
+
+    <div class="form-group">
+
+        <label for="education">Education Level</label>
+
+        <select class="form-control"
+                id="education"
+                name="education"
+                required>
+
+            {% for e in education_levels %}
+
+                <option value="{{ e }}"
+                    {% if form.get('education') == e %}selected{% endif %}>
+
+                    {{ e }}
+
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+    </div>
+
+    <div class="form-group">
+
+        <label>My Interests</label>
+
+        <div class="checkbox-group">
+
+            {% for i in interests_list %}
+
+                <label>
+
+                    <input type="checkbox"
+                           name="interests"
+                           value="{{ i }}"
+                           {% if i in selected_interests %}checked{% endif %}>
+
+                    {{ i }}
+
+                </label>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    <div class="form-group form-check">
+
+        <input type="checkbox"
+               class="form-check-input"
+               id="email_reminders"
+               name="email_reminders"
+               {% if form.get('email_reminders') %}checked{% endif %}>
+
+        <label class="form-check-label" for="email_reminders">
+
+            Receive email notifications when my saved opportunities are about to close.
+
+        </label>
+
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+
+        Save Changes
+
+    </button>
+
+    <a href="{{ url_for('views.home') }}"
+       class="btn btn-secondary">
+
+        Cancel
+
+    </a>
+
+</form>
+
+{% endblock %}
