@@ -146,9 +146,10 @@ document.addEventListener('click', async function (e) {
                            name="csrf_token"
                            value="{{ csrf_token() }}">
 
-                    <button class="btn btn-link nav-link"
+                    <button class="nav-item nav-link"
                             id="logout"
-                            type="submit">
+                            type="submit"
+                            style="background: transparent; border: none; cursor: pointer; text-align: left;">
                         Logout
                     </button>
 
