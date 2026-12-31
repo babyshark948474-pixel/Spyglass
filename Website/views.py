@@ -1,7 +1,8 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for, jsonify
 from flask_login import login_required, current_user
 from sqlalchemy.exc import IntegrityError
-from . import db
+from . import db, limiter
+from urllib.parse import urlsplit
 from .models import Opportunities, Submissions, SavedOpportunities
 from datetime import date, timedelta, datetime
 from sqlalchemy import or_
@@ -104,7 +105,7 @@ def browse():
             Opportunities.country == 'Caribbean',
         ))
 
-    if deadline.isdigit():
+    if deadline in ('7', '30', '90'):
         cutoff = today + timedelta(days=int(deadline))
         query = query.filter(Opportunities.deadline <= cutoff)
 
@@ -127,6 +128,7 @@ def browse():
     )
 
 @views.route('/submit', methods=['GET', 'POST'])
+@limiter.limit('8 per minute; 40 per day', methods=['POST'])
 def submit():
     if request.method == 'POST':
         f = request.form
@@ -152,6 +154,17 @@ def submit():
         error = None
         if not org or not title:
             error = 'Organization name and title are required.'
+        elif len(org) > 255 or len(title) > 255:
+            error = 'Organization name and title must be at most 255 characters each.'
+        elif len(description) > 5000:
+            error = 'Description must be at most 5,000 characters.'
+        elif education is not None and education not in EDUCATION_LEVELS:
+            error = 'Please choose an education level from the list.'
+        elif ((f.get('min_age', '').strip() and min_age is None) or
+              (f.get('max_age', '').strip() and max_age is None) or
+              (min_age is not None and not 1 <= min_age <= 100) or
+              (max_age is not None and not 1 <= max_age <= 100)):
+            error = 'Enter valid age limits between 1 and 100, or leave them blank.' 
         elif opp_type not in OPPORTUNITY_TYPES or category not in INTERESTS \
                 or (country not in COUNTRIES and country != 'Caribbean'):
             error = 'Please choose a type, category and country from the lists.'
@@ -159,8 +172,8 @@ def submit():
             error = 'Minimum age cannot be greater than maximum age.'
         elif deadline and deadline < date.today():
             error = 'The deadline has already passed.'
-        elif not link.startswith(('http://', 'https://')):
-            error = 'The application link must start with http:// or https://'
+        elif not valid_application_link(link):
+            error = 'Please enter a valid HTTP or HTTPS application link (up to 500 characters).' 
 
         if error:
             flash(error, category='error')
@@ -178,6 +191,18 @@ def submit():
         return redirect(url_for('views.submit'))
 
     return render_template('submit.html', **form_options(), form={})
+
+
+def valid_application_link(link):
+    if not link or len(link) > 500 or any(c.isspace() or ord(c) < 32 or ord(c) == 127 or c == chr(92) for c in link):
+        return False
+    try:
+        parsed = urlsplit(link)
+        _ = parsed.port  # Invalid ports raise ValueError.
+        return (parsed.scheme in ('http', 'https') and bool(parsed.hostname)
+                and parsed.username is None and parsed.password is None)
+    except ValueError:
+        return False
 
 
 def form_options():
@@ -217,8 +242,9 @@ def toggle_save(opportunity_id):
         saved = True
     try:
         db.session.commit()
-    except IntegrityError:          
+    except IntegrityError:
         db.session.rollback()
+        return jsonify(error='Could not update saved opportunities. Please try again.'), 409
     return jsonify(saved=saved)
 
 
@@ -244,6 +270,7 @@ def set_reminders():
     flash('Email reminders turned on.' if current_user.email_reminders
           else 'Email reminders turned off.', category='success')
     return redirect(url_for('views.saved'))         
+       
         
 
 

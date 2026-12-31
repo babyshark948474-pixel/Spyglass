@@ -1,7 +1,21 @@
 {% if current_user.is_authenticated %}
-  <button type="button"
-          class="btn btn-sm btn-save {{ 'is-saved' if opp.opportunity_id in saved_ids }}"
-          data-id="{{ opp.opportunity_id }}">{{ 'Saved' if opp.opportunity_id in saved_ids else 'Save' }}</button>
+
+    <button type="button"
+            class="btn btn-sm btn-save {{ 'is-saved' if opp.opportunity_id in saved_ids }}"
+            data-id="{{ opp.opportunity_id }}"
+            aria-pressed="{{ 'true' if opp.opportunity_id in saved_ids else 'false' }}">
+
+        {{ 'Saved' if opp.opportunity_id in saved_ids else 'Save' }}
+
+    </button>
+
 {% else %}
-  <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-save">Log in to save</a>
+
+    <a href="{{ url_for('auth.login') }}"
+       class="btn btn-sm btn-save">
+
+        Log in to save
+
+    </a>
+
 {% endif %}

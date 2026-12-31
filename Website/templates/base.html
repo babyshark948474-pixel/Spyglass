@@ -2,131 +2,251 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}SPYGLASS{% endblock %}</title>
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <link
-      rel="stylesheet"
-      href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css"
-      integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh"
-      crossorigin="anonymous"
+        rel="stylesheet"
+        href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css"
+        integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh"
+        crossorigin="anonymous"
     />
+
     <link
-      rel="stylesheet"
-      href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css"
-      crossorigin="anonymous"
+        rel="stylesheet"
+        href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css"
+        crossorigin="anonymous"
     />
+
     <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Pirata+One&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="{{ url_for('static', filename='CSS/style.css') }}?v=2">
     <link rel="stylesheet" href="{{ url_for('static', filename='CSS/components.css') }}?v=2">
+
 </head>
+
+<body>
+
 <script>
 document.addEventListener('click', async function (e) {
-  const btn = e.target.closest('.btn-save[data-id]');
-  if (!btn) return;
-  btn.disabled = true;
-  try {
-    const res = await fetch('/toggle-save/' + btn.dataset.id, { method: 'POST' });
-    const data = await res.json();
-    btn.textContent = data.saved ? 'Saved' : 'Save';
-    btn.classList.toggle('is-saved', data.saved);
-    if (!data.saved && window.location.pathname === '/saved') {
-      btn.closest('.opportunity-card').remove();
+
+    const btn = e.target.closest('.btn-save[data-id]');
+
+    if (!btn) return;
+
+    btn.disabled = true;
+
+    try {
+
+        const res = await fetch('/toggle-save/' + btn.dataset.id, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector(
+                    'meta[name="csrf-token"]'
+                ).content
+            }
+        });
+
+        if (res.redirected) {
+            window.location.href = res.url;
+            return;
+        }
+
+        if (!res.ok) {
+            throw new Error('Save failed');
+        }
+
+        const data = await res.json();
+
+        btn.textContent = data.saved ? 'Saved' : 'Save';
+
+        btn.classList.toggle('is-saved', data.saved);
+
+        btn.setAttribute('aria-pressed', String(data.saved));
+
+        if (!data.saved && window.location.pathname === '/saved') {
+            window.location.reload();
+        }
+
+    } catch (err) {
+
+        alert('Could not update saved opportunities. Refresh the page and try again.');
+
+    } finally {
+
+        btn.disabled = false;
     }
-  } catch (err) {
-    window.location.href = '/login';
-  }
-  btn.disabled = false;
 });
 </script>
-<body>
-     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+
     <a class="navbar-brand" href="/">
-    <svg class="brand-icon" viewBox="-2 -6 42 32" aria-hidden="true" focusable="false">
-    <g fill="currentColor" transform="rotate(-30 19 10)">
-      <rect x="1" y="7.5" width="7" height="5" rx="1.2"/>
-      <rect x="8" y="6" width="12" height="8" rx="1"/>
-      <rect x="20" y="4" width="14" height="12" rx="1"/>
-      <rect x="33" y="3" width="4" height="14" rx="1.5"/>
-    </g>
-    <g stroke="#10222e" stroke-width="1.2" transform="rotate(-30 19 10)">
-      <line x1="8" y1="6" x2="8" y2="14"/>
-      <line x1="20" y1="4" x2="20" y2="16"/>
-      <line x1="33" y1="3" x2="33" y2="17"/>
-    </g>
-    </svg>
-    SPYGLASS
+
+        <svg class="brand-icon" viewBox="-2 -6 42 32"
+             aria-hidden="true" focusable="false">
+
+            <g fill="currentColor" transform="rotate(-30 19 10)">
+                <rect x="1" y="7.5" width="7" height="5" rx="1.2"/>
+                <rect x="8" y="6" width="12" height="8" rx="1"/>
+                <rect x="20" y="4" width="14" height="12" rx="1"/>
+                <rect x="33" y="3" width="4" height="14" rx="1.5"/>
+            </g>
+
+            <g stroke="#10222e" stroke-width="1.2"
+               transform="rotate(-30 19 10)">
+                <line x1="8" y1="6" x2="8" y2="14"/>
+                <line x1="20" y1="4" x2="20" y2="16"/>
+                <line x1="33" y1="3" x2="33" y2="17"/>
+            </g>
+
+        </svg>
+
+        SPYGLASS
+
     </a>
-        <button 
-         class="navbar-toggler" 
-         type="button"
-         data-toggle="collapse" 
-         data-target="#navbar"
-         >
-            <span class = "navbar-toggler-icon"></span>
-        </button>
-        <div class ="collapse navbar-collapse" id = "navbar">  
-            <div class="navbar-nav">
-                 <a class="nav-item nav-link" id="home"  href="/">Home</a>
-                <a class="nav-item nav-link" id="browse" href="/browse">Browse</a>
-                <a class="nav-item nav-link" id="submit" href="/submit">Submit</a>
-                {% if current_user.is_authenticated %}
-                <a class="nav-item nav-link" href="/saved">Saved{% if closing_soon_count %} <span class="nav-count" title="Closing within 7 days">{{ closing_soon_count }}</span>{% endif %}</a>
-                <a class="nav-item nav-link" id="logout"  href="/logout">Logout</a>
-                {% else %}
-                <a class="nav-item nav-link" id="login"  href="/login">Login</a>
-                <a class="nav-item nav-link" id="signUp"  href="/sign-up">Sign Up</a>
-                {% endif %}
-                
-                
-            </div>
+
+    <button class="navbar-toggler"
+            type="button"
+            data-toggle="collapse"
+            data-target="#navbar">
+
+        <span class="navbar-toggler-icon"></span>
+
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbar">
+
+        <div class="navbar-nav">
+
+            <a class="nav-item nav-link" id="home" href="/">Home</a>
+
+            <a class="nav-item nav-link" id="browse" href="/browse">Browse</a>
+
+            <a class="nav-item nav-link" id="submit" href="/submit">Submit</a>
+
+            {% if current_user.is_authenticated %}
+
+                <a class="nav-item nav-link" href="/saved">
+                    Saved
+                    {% if closing_soon_count %}
+                        <span class="nav-count" title="Closing within 7 days">
+                            {{ closing_soon_count }}
+                        </span>
+                    {% endif %}
+                </a>
+
+                <form method="POST"
+                      action="{{ url_for('auth.logout') }}"
+                      class="m-0">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button class="btn btn-link nav-link"
+                            id="logout"
+                            type="submit">
+                        Logout
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <a class="nav-item nav-link" id="login" href="/login">Login</a>
+
+                <a class="nav-item nav-link" id="signUp" href="/sign-up">Sign Up</a>
+
+            {% endif %}
+
         </div>
-     </nav>
-     {% with messages = get_flashed_messages(with_categories=true) %}
-     {% if messages %}
-        {% for category, message in messages %}
-        {% if category == 'error' %}
-        <div class="alert alert-danger alert-dismissable fade show" role="alert">
-            {{message}}
-            <button type="button" class="close" data-dismiss="alert">
-                <span aria-hidden="true">&times;</span>
-            </button>
-        </div>
-        {% else %}
-        <div class="alert alert-success alert-dismissable fade show" role="alert">
-            {{message}}
-            <button type="button" class="close" data-dismiss="alert">
-                <span aria-hidden="true">&times;</span>
-            </button>
-        </div>
-        {% endif %}
-        {% endfor %}
-     {% endif %}
-     {% endwith %}
-     {% if closing_soon_count and request.endpoint != 'views.saved' %}
-    <div class="alert alert-warning" role="alert">
-         {{ closing_soon_count }} of your saved opportunities {{ 'closes' if closing_soon_count == 1 else 'close' }} within 7 days.
-        <a href="{{ url_for('views.saved') }}">See {{ 'it' if closing_soon_count == 1 else 'them' }}</a>
+
     </div>
+
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+
+    {% if messages %}
+
+        {% for category, message in messages %}
+
+            {% if category == 'error' %}
+
+                <div class="alert alert-danger alert-dismissable fade show" role="alert">
+
+                    {{ message }}
+
+                    <button type="button" class="close" data-dismiss="alert">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+
+                </div>
+
+            {% else %}
+
+                <div class="alert alert-success alert-dismissable fade show" role="alert">
+
+                    {{ message }}
+
+                    <button type="button" class="close" data-dismiss="alert">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+
+                </div>
+
+            {% endif %}
+
+        {% endfor %}
+
     {% endif %}
 
-     <div class="container">
-     {% block content %}
-     {% endblock %}
-     </div>
+{% endwith %}
 
-      <script
-      src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
-      integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
-      crossorigin="anonymous"
-     ></script>
-     <script
-      src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"
-      integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q"
-      crossorigin="anonymous"
-     ></script>
-     <script
-      src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"
-      integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl"
-      crossorigin="anonymous"
-     ></script>
+
+{% if closing_soon_count and request.endpoint != 'views.saved' %}
+
+    <div class="alert alert-warning" role="alert">
+
+        {{ closing_soon_count }} of your saved opportunities
+        {{ 'closes' if closing_soon_count == 1 else 'close' }}
+        within 7 days.
+
+        <a href="{{ url_for('views.saved') }}">
+            See {{ 'it' if closing_soon_count == 1 else 'them' }}
+        </a>
+
+    </div>
+
+{% endif %}
+
+<div class="container">
+
+    {% block content %}
+    {% endblock %}
+
+</div>
+
+<script
+    src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
+    integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
+    crossorigin="anonymous">
+</script>
+
+<script
+    src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"
+    integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q"
+    crossorigin="anonymous">
+</script>
+
+<script
+    src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"
+    integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVYl"
+    crossorigin="anonymous">
+</script>
+
 </body>
 </html>
