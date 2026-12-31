@@ -52,9 +52,7 @@ def main(argv=None):
     site_url = os.environ.get('SITE_URL', 'https://babysharky0919.pythonanywhere.com').rstrip('/')
 
     app = create_app()          
-    sender = sender or os.environ.get('MAIL_USER')
-    password = password or os.environ.get('MAIL_APP_PASSWORD')
-    site_url = site_url or os.environ.get('SITE_URL', '').rstrip('/')
+   
 
     if not dry_run and not (sender and password):
         print('MAIL_USER and MAIL_APP_PASSWORD must be set (or use --dry-run).')
