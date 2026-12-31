@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for, jsonify
 from flask_login import login_required, current_user
 from sqlalchemy.exc import IntegrityError
+from .models import Interest
 from . import db, limiter
 from urllib.parse import urlsplit
 from .models import Opportunities, Submissions, SavedOpportunities
@@ -269,7 +270,166 @@ def set_reminders():
     db.session.commit()
     flash('Email reminders turned on.' if current_user.email_reminders
           else 'Email reminders turned off.', category='success')
-    return redirect(url_for('views.saved'))         
+    return redirect(url_for('views.saved'))    
+
+
+
+@views.route('/profile', methods=['GET', 'POST'])
+@login_required
+def profile():
+
+    user = current_user
+
+    if request.method == 'POST':
+
+        first_name = request.form.get('firstName', '').strip()
+        last_name = request.form.get('lastName', '').strip()
+        age = request.form.get('age', type=int)
+        country = request.form.get('country')
+        education = request.form.get('education')
+
+        interests = list(dict.fromkeys(
+            i for i in request.form.getlist('interests')
+            if i in INTERESTS
+        ))
+
+        email_reminders = (
+            request.form.get('email_reminders') == 'on'
+        )
+
+        form = {
+            'firstName': first_name,
+            'lastName': last_name,
+            'age': request.form.get('age', ''),
+            'country': country,
+            'education': education,
+            'email_reminders': email_reminders
+        }
+
+        error = None
+
+        
+
+        if not first_name or not last_name:
+
+            error = 'Please enter your first and last name.'
+
+        elif len(first_name) > 100 or len(last_name) > 100:
+
+            error = 'Names must be at most 100 characters each.'
+
+        elif age is None or not 5 <= age <= 100:
+
+            error = 'Please enter a valid age.'
+
+        elif country not in COUNTRIES:
+
+            error = 'Please select a valid country.'
+
+        elif education not in EDUCATION_LEVELS:
+
+            error = 'Please select a valid education level.'
+
+        elif not interests:
+
+            error = 'Please select at least one interest.'
+
+        if error:
+
+            flash(error, category='error')
+
+            return render_template(
+                'profile.html',
+                form=form,
+                selected_interests=interests,
+                countries=COUNTRIES,
+                education_levels=EDUCATION_LEVELS,
+                interests_list=INTERESTS
+            )
+
+    
+
+        user.first_name = first_name
+        user.last_name = last_name
+        user.age = age
+        user.country = country
+        user.education_level = education
+        user.email_reminders = email_reminders
+
+        # Update the user's interests
+
+        try:
+
+            updated_interests = []
+
+            with db.session.no_autoflush:
+
+                for name in interests:
+
+                    interest = Interest.query.filter_by(
+                        interests=name
+                    ).first()
+
+                    if not interest:
+
+                        interest = Interest(interests=name)
+
+                        db.session.add(interest)
+
+                    updated_interests.append(interest)
+
+                user.interest = updated_interests
+
+            db.session.commit()
+
+        except IntegrityError:
+
+            db.session.rollback()
+
+            flash(
+                'Your profile could not be updated. Please try again.',
+                category='error'
+            )
+
+            return render_template(
+                'profile.html',
+                form=form,
+                selected_interests=interests,
+                countries=COUNTRIES,
+                education_levels=EDUCATION_LEVELS,
+                interests_list=INTERESTS
+            )
+
+        flash(
+            'Your profile has been updated successfully!',
+            category='success'
+        )
+
+        return redirect(url_for('views.profile'))
+
+   
+
+    form = {
+        'firstName': user.first_name,
+        'lastName': user.last_name,
+        'age': user.age,
+        'country': user.country,
+        'education': user.education_level,
+        'email_reminders': user.email_reminders
+    }
+
+    selected_interests = [
+        i.interests for i in user.interest
+    ]
+
+    return render_template(
+        'profile.html',
+        form=form,
+        selected_interests=selected_interests,
+        countries=COUNTRIES,
+        education_levels=EDUCATION_LEVELS,
+        interests_list=INTERESTS
+    )     
        
         
 
