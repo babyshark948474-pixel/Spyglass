@@ -49,7 +49,7 @@ def main(argv=None):
 
     sender = os.environ.get('MAIL_USER')
     password = os.environ.get('MAIL_APP_PASSWORD')
-    site_url = os.environ.get('https://babysharky0919.pythonanywhere.com', '').rstrip('/')
+    site_url = os.environ.get('SITE_URL', 'https://babysharky0919.pythonanywhere.com').rstrip('/')
 
     app = create_app()          
     sender = sender or os.environ.get('MAIL_USER')
