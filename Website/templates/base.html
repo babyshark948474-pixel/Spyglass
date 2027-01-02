@@ -110,8 +110,12 @@ document.addEventListener('click', async function (e) {
 
     <button class="navbar-toggler"
             type="button"
-            data-toggle="collapse"
-            data-target="#navbar">
+            id="mobileNavToggle"
+            data-target="#navbar"
+            aria-controls="navbar"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+            >
 
         <span class="navbar-toggler-icon"></span>
 
@@ -255,6 +259,14 @@ document.addEventListener('click', async function (e) {
     integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVYl"
     crossorigin="anonymous">
 </script>
+<script>
+    const navToggle = document.getElementById('mobileNavToggle');
+    const navMenu = document.getElementById('navbar');
 
+    navToggle.addEventListener('click', function () {
+        const isOpen = navMenu.classList.toggle('show');
+        navToggle.setAttribute('aria-expanded', isOpen);
+    });
+</script>
 </body>
 </html>
